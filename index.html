@@ -7,58 +7,96 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!-- Game Field -->
-    <div id="game-container">
-        <canvas id="pongCanvas" width="800" height="400"></canvas>
+    <div id="game-wrapper">
+        <h1 id="main-title">PONG</h1>
 
-        <!-- UI Overlay: Native HTML/CSS Menus -->
-        <div id="ui-overlay">
-            <!-- Main Menu Screen -->
-            <div id="menu-screen" class="screen">
-                <h1>PONG</h1>
-                <div class="input-group">
-                    <input type="text" id="name-input" placeholder="Enter Name">
-                </div>
-                <div class="button-group">
-                    <button id="host-btn">Host Match</button>
-                    <div class="join-group">
-                        <input type="text" id="session-input" placeholder="Session ID">
-                        <button id="join-btn">Join Match</button>
-                    </div>
-                    <button id="training-btn">Training Ground</button>
-                    <button id="upgrades-btn">Upgrades Shop</button>
-                </div>
-                <div id="network-status"></div>
-                <div id="session-display"></div>
-            </div>
+        <div id="game-container">
+            <canvas id="pongCanvas" width="800" height="400"></canvas>
 
-            <!-- Upgrades Shop Screen -->
-            <div id="upgrades-screen" class="screen hidden">
-                <h2>Upgrades</h2>
-                <div id="coin-balance">Coins: 0</div>
-                <div class="scroll-box">
-                    <div class="shop-item">
-                        <div class="item-info">
-                            <span class="item-name">Paddle Size</span>
-                            <span id="paddle-level" class="item-level">Level: 0/5</span>
+            <div id="ui-overlay">
+                <!-- Main Menu Screen -->
+                <div id="menu-screen" class="screen">
+                    <div class="ui-content">
+                        <div class="input-group">
+                            <input type="text" id="name-input" placeholder="Enter Name">
                         </div>
-                        <button id="buy-paddle-btn" class="buy-btn">Buy (50)</button>
+                        <div class="button-group">
+                            <button id="host-btn">Host Match</button>
+                            <div class="join-group">
+                                <input type="text" id="session-input" placeholder="Session ID">
+                                <button id="join-btn">Join</button>
+                            </div>
+                            <button id="training-btn">Training Ground</button>
+                            <button id="upgrades-btn">Inventory</button>
+                        </div>
+                        <div id="network-status"></div>
+                        <div id="session-display"></div>
                     </div>
-                    <!-- Future items can be added here -->
                 </div>
-                <button id="back-to-menu-btn">Back to Menu</button>
-            </div>
 
-            <!-- Game Over Screen -->
-            <div id="gameover-screen" class="screen hidden">
-                <h2 id="winner-text">Winner: Someone</h2>
-                <button id="restart-btn">Main Menu</button>
-            </div>
+                <!-- NEW: Paddle Selection Screen -->
+                <div id="upgrades-screen" class="screen hidden">
+                    <div class="inventory-header">
+                        <button id="back-to-menu-btn" class="small-btn">Menu</button>
+                        <div id="inventory-coins">Coins: 0</div>
+                    </div>
+                    
+                    <div id="paddle-list" class="card-container">
+                        <!-- Paddle Cards will be injected here by JS -->
+                    </div>
+                </div>
 
-            <!-- Gameplay Hud (Optional) -->
-             <div id="gameplay-hud" class="hidden">
-                <!-- We'll keep scores on canvas for a retro look for now -->
-             </div>
+                <!-- NEW: Individual Upgrade (Power-Up) Screen -->
+                <div id="powerup-screen" class="screen hidden">
+                    <div class="inventory-header">
+                        <button id="back-to-selection-btn" class="small-btn">Back</button>
+                        <div id="powerup-coins">Coins: 0</div>
+                    </div>
+                    
+                    <div class="upgrade-focus">
+                        <h2 id="focus-paddle-name">Paddle Name</h2>
+                        <div class="upgrade-options">
+                            <div class="upgrade-row">
+                                <span>Width (wdt)</span>
+                                <div id="wdt-bars" class="stat-bars"></div>
+                                <button id="buy-wdt-btn">Upgrade</button>
+                            </div>
+                            <div class="upgrade-row">
+                                <span>Power (pwr)</span>
+                                <div id="pwr-bars" class="stat-bars"></div>
+                                <button id="buy-pwr-btn">Upgrade</button>
+                            </div>
+                            <div class="upgrade-row">
+                                <span>Speed (spd)</span>
+                                <div id="spd-bars" class="stat-bars fake"></div>
+                                <button disabled>LOCKED</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Create New Paddle Modal -->
+                <div id="create-modal" class="modal hidden">
+                    <div class="modal-content">
+                        <h3>New Paddle</h3>
+                        <p>Cost: 10 Coins</p>
+                        <input type="text" id="new-paddle-name" placeholder="Name your paddle">
+                        <div class="modal-buttons">
+                            <button id="confirm-create-btn">Create</button>
+                            <button id="cancel-create-btn">Cancel</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Game Over Screen -->
+                <div id="gameover-screen" class="screen hidden">
+                    <div class="ui-content">
+                        <h2>GAME OVER</h2>
+                        <h3 id="winner-text">Winner: Someone</h3>
+                        <button id="restart-btn">Main Menu</button>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 

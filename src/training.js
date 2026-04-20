@@ -24,13 +24,15 @@ export class TrainingState {
 
     reset() {
         const paddleHeight = this.statsManager.getPaddleHeight();
+        const paddlePower = this.statsManager.getPaddlePower();
         
         this.leftPaddle = new Paddle(
             10, 
             (this.canvas.height - paddleHeight) / 2, 
             this.paddleWidth, 
             paddleHeight, 
-            this.canvas.height
+            this.canvas.height,
+            paddlePower
         );
         
         this.rightPaddle = new Paddle(
@@ -38,7 +40,8 @@ export class TrainingState {
             (this.canvas.height - paddleHeight) / 2, 
             this.paddleWidth, 
             paddleHeight, 
-            this.canvas.height
+            this.canvas.height,
+            paddlePower
         );
         
         this.ball = new Ball(this.canvas.width, this.canvas.height, this.ballSize);
@@ -46,6 +49,7 @@ export class TrainingState {
         this.leftScore = 0;
         this.rightScore = 0;
         this.winningScore = 5;
+        this.hitCount = 0;
     }
 
     enter() {
@@ -65,6 +69,7 @@ export class TrainingState {
         this.rightPaddle.update(targetY);
 
         this.ball.update(dt, this.leftPaddle, this.rightPaddle, (side) => {
+            this.hitCount = 0; // Reset on score
             if (side === 'left') {
                 this.leftScore++;
                 this.statsManager.addCoins(10); // Reward for scoring
@@ -77,6 +82,8 @@ export class TrainingState {
                 const winner = this.leftScore >= this.winningScore ? 'Player Left' : 'Player Right';
                 this.stateMachine.change('gameover', { winner: winner + ' (Solo)' });
             }
+        }, () => {
+            this.hitCount++;
         });
     }
 
@@ -98,7 +105,7 @@ export class TrainingState {
         ctx.fillStyle = '#fff';
         ctx.font = '24px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText(`Solo Training (Earned +${(this.leftScore + this.rightScore) * 10})`, this.canvas.width / 2, 30);
+        ctx.fillText(`Rally Hits: ${this.hitCount}`, this.canvas.width / 2, 30);
         ctx.fillText(this.leftScore, this.canvas.width / 4, 60);
         ctx.fillText(this.rightScore, 3 * this.canvas.width / 4, 60);
     }

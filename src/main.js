@@ -12,6 +12,7 @@ import { MenuState } from './menu.js';
 import { GameplayState } from './gameplay.js';
 import { TrainingState } from './training.js';
 import { UpgradeState } from './upgrades.js';
+import { PowerUpState } from './powerups.js';
 import { GameOverState } from './gameover.js';
 import { NetworkManager } from './network_manager.js';
 import { StatsManager } from './stats.js';
@@ -29,6 +30,7 @@ const states = {
     'gameplay': new GameplayState(sm, canvas, networkManager, statsManager),
     'training': new TrainingState(sm, canvas, statsManager),
     'upgrades': new UpgradeState(sm, canvas, statsManager),
+    'powerup': new PowerUpState(sm, canvas, statsManager),
     'gameover': new GameOverState(sm, canvas, networkManager)
 };
 

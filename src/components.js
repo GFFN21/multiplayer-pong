@@ -7,12 +7,13 @@
  */
 
 export class Paddle {
-    constructor(x, y, width, height, canvasHeight) {
+    constructor(x, y, width, height, canvasHeight, power = 1.05) {
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
         this.canvasHeight = canvasHeight;
+        this.power = power;
     }
 
     update(targetY) {
@@ -46,7 +47,7 @@ export class Ball {
         this.dy = (Math.random() > 0.5 ? 1 : -1) * this.currentSpeed;
     }
 
-    update(dt, leftPaddle, rightPaddle, onScore) {
+    update(dt, leftPaddle, rightPaddle, onScore, onHit) {
         this.x += this.dx * dt;
         this.y += this.dy * dt;
 
@@ -60,26 +61,31 @@ export class Ball {
         // Paddle collision (Left)
         if (this.x <= leftPaddle.x + leftPaddle.width && this.x + this.size >= leftPaddle.x) {
             if (this.y + this.size >= leftPaddle.y && this.y <= leftPaddle.y + leftPaddle.height) {
-                this.currentSpeed *= this.speedIncrement;
+                // Use the paddle's own power if available, otherwise default
+                const power = leftPaddle.power || 1.05;
+                this.currentSpeed *= power;
                 this.dx = this.currentSpeed;
                 this.x = leftPaddle.x + leftPaddle.width + 1; // Prevent overlap
                 
                 // Angle based on hit position
                 const hitPos = (this.y + this.size / 2) - (leftPaddle.y + leftPaddle.height / 2);
                 this.dy = (hitPos / (leftPaddle.height / 2)) * this.currentSpeed * 0.8;
+                if (onHit) onHit();
             }
         }
 
         // Paddle collision (Right)
         if (this.x + this.size >= rightPaddle.x && this.x <= rightPaddle.x + rightPaddle.width) {
             if (this.y + this.size >= rightPaddle.y && this.y <= rightPaddle.y + rightPaddle.height) {
-                this.currentSpeed *= this.speedIncrement;
+                const power = rightPaddle.power || 1.05;
+                this.currentSpeed *= power;
                 this.dx = -this.currentSpeed;
                 this.x = rightPaddle.x - this.size - 1; // Prevent overlap
                 
                 // Angle based on hit position
                 const hitPos = (this.y + this.size / 2) - (rightPaddle.y + rightPaddle.height / 2);
                 this.dy = (hitPos / (rightPaddle.height / 2)) * this.currentSpeed * 0.8;
+                if (onHit) onHit();
             }
         }
 

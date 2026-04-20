@@ -1,2 +1,3 @@
-# This project uses the standard Python library only.
-# This file is provided to satisfy cloud deployment builders (like Render or Heroku).
+# PONG - Backend Dependencies
+# The authoritative server requires the 'websockets' library for real-time game state broadcasting.
+websockets==12.0

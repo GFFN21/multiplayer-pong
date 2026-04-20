@@ -1,17 +1,24 @@
 /* 
- * PONG MULTIPLAYER - STYLE
+ * PONG MULTIPLAYER - RESPONSIVE STYLE
  * 
- * Minimalist Black & White Aesthetic.
- * Uses high contrast, borders, and monospace fonts to maintain a retro feel
- * while using modern HTML/CSS layout techniques.
+ * High-contrast B&W aesthetic optimized for multi-device support.
+ * Forces a horizontal 2:1 aspect ratio.
  */
 
 :root {
     --bg-color: #000;
     --text-color: #fff;
     --border-color: #fff;
+    --muted-color: #444;
     --hover-bg: #fff;
     --hover-text: #000;
+    /* Responsive button width */
+    --std-btn-w: clamp(200px, 40vw, 280px);
+}
+
+* {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -20,145 +27,212 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    height: 100vh;
+    min-height: 100vh;
     background-color: var(--bg-color);
     color: var(--text-color);
-    font-family: 'Courier New', Courier, monospace;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     overflow: hidden;
+}
+
+#game-wrapper {
+    width: 95vw;
+    height: 95vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    max-width: 1000px; /* Cap size on desktop */
+}
+
+h1#main-title {
+    font-size: clamp(32px, 8vh, 80px);
+    margin: 0 0 10px 0;
+    font-weight: 800;
+    letter-spacing: 4px;
+    text-transform: uppercase;
 }
 
 #game-container {
     position: relative;
-    width: 800px;
-    height: 400px;
+    width: 100%;
+    /* Strict 2:1 ratio enforced */
+    aspect-ratio: 2 / 1;
+    max-height: 80vh;
+    margin: 0 auto;
 }
 
 canvas {
-    border: 4px solid var(--border-color);
+    width: 100%;
+    height: 100%;
+    border: 3px solid var(--border-color);
     background-color: var(--bg-color);
+    display: block;
+    image-rendering: crisp-edges; /* Prevent blur when scaling */
 }
 
-/* UI Overlay Layer */
+/* UI Overlay stays within the canvas area */
 #ui-overlay {
     position: absolute;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
-    pointer-events: none; /* Let clicks pass through if needed */
     display: flex;
     justify-content: center;
     align-items: center;
+    z-index: 10;
 }
 
 .screen {
-    pointer-events: auto; /* Enable interaction for menus */
-    width: 500px;
+    width: 100%;
+    height: 100%;
     background-color: var(--bg-color);
-    border: 2px solid var(--border-color);
-    padding: 20px;
-    text-align: center;
-    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 2vw;
+    border: 3px solid var(--border-color);
 }
 
-.hidden {
-    display: none !important;
+.ui-content {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(4px, 1.5vh, 10px); /* Responsive vertical gaps */
 }
 
-h1 {
-    font-size: 64px;
-    margin: 10px 0;
-}
+.hidden { display: none !important; }
 
 h2 {
-    font-size: 32px;
+    font-size: clamp(18px, 4vh, 28px);
+    margin: 0 0 5px 0;
+    text-transform: uppercase;
 }
 
 /* Inputs & Buttons */
 input {
-    background-color: var(--bg-color);
-    color: var(--text-color);
-    border: 1px solid var(--border-color);
-    padding: 10px;
+    background-color: var(--bg-color) !important;
+    color: var(--text-color) !important;
+    border: 2px solid var(--border-color);
+    padding: clamp(8px, 1.5vh, 12px);
     font-family: inherit;
-    margin: 5px 0;
-    width: 80%;
+    width: var(--std-btn-w);
+    text-align: center;
     outline: none;
+    font-size: clamp(12px, 2vh, 16px);
+}
+
+/* Autofill fix */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--text-color);
+  -webkit-box-shadow: 0 0 0px 1000px var(--bg-color) inset;
 }
 
 button {
     background-color: var(--bg-color);
     color: var(--text-color);
     border: 2px solid var(--border-color);
-    padding: 10px 20px;
+    padding: clamp(8px, 1.5vh, 12px);
     font-family: inherit;
     font-weight: bold;
     cursor: pointer;
-    margin: 5px;
-    transition: all 0.2s;
     text-transform: uppercase;
+    width: var(--std-btn-w);
+    font-size: clamp(11px, 1.8vh, 14px);
+    transition: all 0.1s;
 }
 
-button:hover {
+button:hover:not(:disabled) {
     background-color: var(--hover-bg);
     color: var(--hover-text);
 }
 
-.button-group {
+button:disabled { opacity: 0.3; }
+
+.button-group, .join-group {
     display: flex;
     flex-direction: column;
     align-items: center;
+    gap: clamp(4px, 1vh, 8px);
+    width: 100%;
 }
 
-.join-group {
+/* INVENTORY (HORIZONTAL SCROLL/GRID) */
+.card-container {
     display: flex;
-    width: 85%;
-    gap: 5px;
+    justify-content: center;
+    gap: 2vw;
+    width: 95%;
+    height: 70%;
 }
 
-.join-group input {
+.paddle-card {
     flex: 1;
-}
-
-/* Shop Styling */
-.scroll-box {
-    margin: 20px 0;
-    height: 180px;
-    border: 1px solid var(--border-color);
-    overflow-y: auto;
-    padding: 10px;
-}
-
-.shop-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px dashed #444;
-    padding: 10px 0;
-}
-
-.item-info {
-    text-align: left;
+    max-width: 200px;
+    border: 1px solid var(--muted-color);
+    border-radius: 15px;
+    padding: clamp(10px, 2vh, 20px);
     display: flex;
     flex-direction: column;
+    align-items: center;
+    transition: all 0.2s;
+    background-color: rgba(255,255,255,0.02);
 }
 
-.item-level {
-    font-size: 12px;
-    color: #888;
+.paddle-card.selected {
+    border: 2px solid #fff;
+    background-color: rgba(255,255,255,0.08);
 }
 
-.buy-btn {
-    font-size: 12px;
-    padding: 5px 10px;
+.paddle-icon {
+    width: clamp(40px, 10vh, 70px);
+    height: clamp(40px, 10vh, 70px);
+    background-color: #fff;
+    border-radius: 50%;
+    margin: 1vh 0;
+    position: relative;
 }
 
-#network-status {
-    margin-top: 15px;
-    font-size: 12px;
+.paddle-icon::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20%;
+    height: 35%;
+    background-color: #fff;
 }
 
-#session-display {
-    font-weight: bold;
-    margin-top: 5px;
+.card-stats {
+    width: 100%;
+    margin-top: auto;
+    font-size: 10px;
 }
+
+.stat-bars { display: flex; gap: 2px; }
+.bar-block { flex: 1; height: 4px; background-color: var(--muted-color); }
+.bar-block.filled { background-color: #fff; }
+
+.card-actions {
+    display: flex;
+    gap: 4px;
+    width: 100%;
+    margin-top: 1vh;
+}
+.card-actions button { flex: 1; padding: 4px; font-size: 9px; width: auto; }
+
+/* MODALS */
+.modal-content {
+    background: #000;
+    border: 2px solid #fff;
+    padding: clamp(15px, 4vh, 30px);
+    width: 90%;
+    max-width: 350px;
+}
+
+/* NETWORK STATUS */
+#network-status { font-size: clamp(9px, 1.2vh, 12px); opacity: 0.6; }
+#session-display { font-size: clamp(10px, 1.4vh, 14px); font-weight: bold; }
