@@ -1,48 +1,67 @@
-<!--
-  PONG MULTIPLAYER - INDEX
-  Main entry point for the browser. This file defines:
-  1. The Game Canvas: Where the pong match is rendered.
-  2. The UI Overlay: Displays network status, session IDs, and player name inputs.
-  3. Script Entry: Loads the 'main.js' module to bootstrap the JS engine.
--->
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pong Clone</title>
+    <title>PONG - Multiplayer WebRTC</title>
     <link rel="stylesheet" href="style.css">
-    <style>
-        /* Basic inline styles just to center the canvas if CSS is empty */
-        body {
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            background-color: #000;
-            color: #fff;
-            overflow: hidden;
-            font-family: sans-serif;
-        }
-        canvas {
-            border: 2px solid #fff;
-            background-color: #000;
-        }
-    </style>
 </head>
 <body>
+    <!-- Game Field -->
     <div id="game-container">
-        <div id="ui-overlay" style="position: absolute; width: 800px; text-align: center; color: white; padding-top: 20px; pointer-events: none;">
-            <div id="network-status"></div>
-            <div id="session-display" style="font-size: 1.2em; font-weight: bold; margin-top: 10px;"></div>
-        </div>
         <canvas id="pongCanvas" width="800" height="400"></canvas>
-        <div id="setup-ui" style="margin-top: 20px; color: white; text-align: center;">
-            <input type="text" id="name-input" placeholder="Your Name" style="padding: 5px; border-radius: 4px; border: none; margin-right: 10px;">
-            <input type="text" id="session-input" placeholder="Session ID" style="padding: 5px; border-radius: 4px; border: none;">
+
+        <!-- UI Overlay: Native HTML/CSS Menus -->
+        <div id="ui-overlay">
+            <!-- Main Menu Screen -->
+            <div id="menu-screen" class="screen">
+                <h1>PONG</h1>
+                <div class="input-group">
+                    <input type="text" id="name-input" placeholder="Enter Name">
+                </div>
+                <div class="button-group">
+                    <button id="host-btn">Host Match</button>
+                    <div class="join-group">
+                        <input type="text" id="session-input" placeholder="Session ID">
+                        <button id="join-btn">Join Match</button>
+                    </div>
+                    <button id="training-btn">Training Ground</button>
+                    <button id="upgrades-btn">Upgrades Shop</button>
+                </div>
+                <div id="network-status"></div>
+                <div id="session-display"></div>
+            </div>
+
+            <!-- Upgrades Shop Screen -->
+            <div id="upgrades-screen" class="screen hidden">
+                <h2>Upgrades</h2>
+                <div id="coin-balance">Coins: 0</div>
+                <div class="scroll-box">
+                    <div class="shop-item">
+                        <div class="item-info">
+                            <span class="item-name">Paddle Size</span>
+                            <span id="paddle-level" class="item-level">Level: 0/5</span>
+                        </div>
+                        <button id="buy-paddle-btn" class="buy-btn">Buy (50)</button>
+                    </div>
+                    <!-- Future items can be added here -->
+                </div>
+                <button id="back-to-menu-btn">Back to Menu</button>
+            </div>
+
+            <!-- Game Over Screen -->
+            <div id="gameover-screen" class="screen hidden">
+                <h2 id="winner-text">Winner: Someone</h2>
+                <button id="restart-btn">Main Menu</button>
+            </div>
+
+            <!-- Gameplay Hud (Optional) -->
+             <div id="gameplay-hud" class="hidden">
+                <!-- We'll keep scores on canvas for a retro look for now -->
+             </div>
         </div>
     </div>
+
     <script type="module" src="src/main.js"></script>
 </body>
 </html>

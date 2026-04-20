@@ -2,75 +2,69 @@
  * GAMEPLAY STATE
  * 
  * This is the core engine of the match. It handles:
- * 1. Role-based logic: The 'Host' calculates physics and ball movement, 
- *    while the 'Joiner' acts as a client that renders the host's data.
- * 2. Ball Physics: Rebound angles, speed increments on hit, and boundary collisions (via Ball component).
- * 3. Network Sync: Broadcasts state via the NetworkManager and updates based on remote input.
- * 4. Handshake: Manages the "Ready" state and the 3..2..1 countdown.
+ * 1. Role-based logic: The 'Host' calculates physics and ball movement.
+ * 2. Component Integration: Uses modular Ball and Paddle objects.
+ * 3. Stats Integration: Uses StatsManager to apply paddle size upgrades and reward coins.
+ * 4. Upgrade Sync: Exchanges paddle heights during the handshake.
  */
 
 import { Ball, Paddle } from './components.js';
 import { InputManager } from './input.js';
 
 export class GameplayState {
-    constructor(stateMachine, canvas, networkManager) {
+    constructor(stateMachine, canvas, networkManager, statsManager) {
         this.stateMachine = stateMachine;
         this.canvas = canvas;
         this.networkManager = networkManager;
+        this.statsManager = statsManager;
         
-        // Component initialization
         this.paddleWidth = 10;
-        this.paddleHeight = 80;
         this.ballSize = 10;
         this.winningScore = 5;
 
         this.input = new InputManager(canvas);
         
+        // Initial defaults
+        const baseHeight = 80;
+        this.localPaddleHeight = this.statsManager.getPaddleHeight();
+        this.remotePaddleHeight = baseHeight;
+
+        this.reset();
+    }
+
+    reset() {
+        this.leftPaddleHeight = this.networkManager.role === 'host' ? this.localPaddleHeight : this.remotePaddleHeight;
+        this.rightPaddleHeight = this.networkManager.role === 'host' ? this.remotePaddleHeight : this.localPaddleHeight;
+
         this.leftPaddle = new Paddle(
             10, 
-            (canvas.height - this.paddleHeight) / 2, 
+            (this.canvas.height - this.leftPaddleHeight) / 2, 
             this.paddleWidth, 
-            this.paddleHeight, 
-            canvas.height
+            this.leftPaddleHeight, 
+            this.canvas.height
         );
         
         this.rightPaddle = new Paddle(
-            canvas.width - this.paddleWidth - 10, 
-            (canvas.height - this.paddleHeight) / 2, 
+            this.canvas.width - this.paddleWidth - 10, 
+            (this.canvas.height - this.rightPaddleHeight) / 2, 
             this.paddleWidth, 
-            this.paddleHeight, 
-            canvas.height
+            this.rightPaddleHeight, 
+            this.canvas.height
         );
         
-        this.ball = new Ball(canvas.width, canvas.height, this.ballSize);
+        this.ball = new Ball(this.canvas.width, this.canvas.height, this.ballSize);
 
-        // Sync state
         this.gameStatus = 'waiting'; 
         this.countdownValue = 3;
         this.countdownTimer = 0;
         this.peerReady = false;
         this.selfReady = false;
 
-        // Player names
         this.localName = this.networkManager.playerName || 'Me';
         this.remoteName = 'Opponent';
 
         this.leftScore = 0;
         this.rightScore = 0;
-    }
-
-    reset() {
-        this.leftPaddle.y = (this.canvas.height - this.paddleHeight) / 2;
-        this.rightPaddle.y = (this.canvas.height - this.paddleHeight) / 2;
-        this.ball.reset();
-
-        this.leftScore = 0;
-        this.rightScore = 0;
-        
-        this.gameStatus = 'waiting';
-        this.countdownValue = 3;
-        this.peerReady = false;
-        this.selfReady = false;
     }
 
     enter() {
@@ -79,7 +73,8 @@ export class GameplayState {
         this.input.init();
         this.networkManager.send({ 
             type: 'ready', 
-            name: this.localName 
+            name: this.localName,
+            paddleHeight: this.localPaddleHeight
         });
         this.checkStart();
     }
@@ -101,21 +96,32 @@ export class GameplayState {
             if (data.type === 'ready') {
                 this.peerReady = true;
                 this.remoteName = data.name || 'Opponent';
+                this.remotePaddleHeight = data.paddleHeight || 80;
+                // Re-init the right paddle with the peer's actual height
+                this.rightPaddle.height = this.remotePaddleHeight;
                 this.checkStart();
             } else if (data.type === 'input') {
-                // Host updates the right paddle based on client input
                 this.rightPaddle.y = data.paddleY;
             }
         } else {
             if (data.type === 'ready') {
                 this.peerReady = true;
                 this.remoteName = data.name || 'Opponent';
+                this.remotePaddleHeight = data.paddleHeight || 80;
+                // Joiner's "left" paddle is the remote host
+                this.leftPaddle.height = this.remotePaddleHeight;
                 this.checkStart();
             } else if (data.type === 'sync') {
-                // Joiner syncs entirely with the host
+                // Check if our score increased to reward coins locally
+                if (data.rightScore > this.rightScore) {
+                    this.statsManager.addCoins(10);
+                }
+
                 this.ball.x = data.ballX;
                 this.ball.y = data.ballY;
                 this.leftPaddle.y = data.leftPaddleY;
+                this.leftPaddle.height = data.leftPaddleHeight; // Ensure height match
+                this.rightPaddle.height = data.rightPaddleHeight;
                 this.leftScore = data.leftScore;
                 this.rightScore = data.rightScore;
                 this.gameStatus = data.gameStatus;
@@ -125,11 +131,6 @@ export class GameplayState {
                 this.stateMachine.change('gameover', { winner: data.winner });
             }
         }
-    }
-
-    handleInput(e) {
-        // InputManager handles mousemove internally.
-        // We just need to trigger the input sync if we are the joiner.
     }
 
     update(dt) {
@@ -148,18 +149,18 @@ export class GameplayState {
         const targetY = this.input.getTargetY();
 
         if (this.networkManager.role === 'host') {
-            // Local paddle control
             this.leftPaddle.update(targetY);
 
             if (this.gameStatus === 'playing') {
                 this.ball.update(dt, this.leftPaddle, this.rightPaddle, (side) => {
                     if (side === 'left') {
                         this.leftScore++;
+                        this.statsManager.addCoins(10); // Reward for scoring
                     } else {
                         this.rightScore++;
+                        // The remote player scored, no local coin reward for host
                     }
 
-                    // Check for game over
                     if (this.leftScore >= this.winningScore || this.rightScore >= this.winningScore) {
                         const winner = this.leftScore >= this.winningScore ? this.localName : this.remoteName;
                         this.networkManager.send({ type: 'gameover', winner });
@@ -168,12 +169,13 @@ export class GameplayState {
                 });
             }
 
-            // Sync everyone
             this.networkManager.send({
                 type: 'sync',
                 ballX: this.ball.x,
                 ballY: this.ball.y,
                 leftPaddleY: this.leftPaddle.y,
+                leftPaddleHeight: this.leftPaddle.height,
+                rightPaddleHeight: this.rightPaddle.height,
                 leftScore: this.leftScore,
                 rightScore: this.rightScore,
                 gameStatus: this.gameStatus,
@@ -182,14 +184,14 @@ export class GameplayState {
             });
 
         } else {
-            // Joiner paddle control
             this.rightPaddle.update(targetY);
-            
-            // Send local paddle Y to host
             this.networkManager.send({ 
                 type: 'input', 
                 paddleY: this.rightPaddle.y 
             });
+            // If the joiner scores, they get coins? 
+            // In the current p2p architecture, the Host is authoritative.
+            // I'll add logic to detect when our score increases from the sync signal.
         }
     }
 
@@ -197,7 +199,6 @@ export class GameplayState {
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-        // Draw components
         this.leftPaddle.draw(ctx);
         this.rightPaddle.draw(ctx);
 
@@ -215,7 +216,6 @@ export class GameplayState {
         ctx.font = '24px sans-serif';
         ctx.textAlign = 'center';
 
-        // Draw names based on role
         if (this.networkManager.role === 'host') {
             ctx.fillText(`${this.localName}: ${this.leftScore}`, this.canvas.width / 4, 40);
             ctx.fillText(`${this.remoteName}: ${this.rightScore}`, 3 * this.canvas.width / 4, 40);
