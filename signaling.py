@@ -1,3 +1,14 @@
+"""
+SIGNALING SERVER (NEUTRAL PARTY)
+
+This is a minimal HTTP relay that facilitates the WebRTC handshake between peers.
+Purpose:
+1. Exchange SDP: Relays 'offers' from the host and 'answers' from the client.
+2. Exchange ICE: Relays network information (ICE candidates) so peers can find each other.
+3. Zero Dependencies: Built entirely using Python's native http.server module.
+4. Cloud Ready: Automatically detects the PORT environment variable for deployment on Render.
+"""
+
 import os
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer

@@ -1,3 +1,14 @@
+/**
+ * GAMEPLAY STATE
+ * 
+ * This is the core engine of the match. It handles:
+ * 1. Role-based logic: The 'Host' calculates physics and ball movement, 
+ *    while the 'Joiner' acts as a client that renders the host's data.
+ * 2. Ball Physics: Rebound angles, speed increments on hit, and boundary collisions.
+ * 3. Network Sync: Broadcasts state via the NetworkManager and updates based on remote input.
+ * 4. Handshake: Manages the "Ready" state and the 3..2..1 countdown.
+ */
+
 export class GameplayState {
     constructor(stateMachine, canvas, networkManager) {
         this.stateMachine = stateMachine;

@@ -1,3 +1,14 @@
+/**
+ * NETWORK MANAGER
+ * 
+ * This class handles all peer-to-peer (P2P) communication logic using WebRTC.
+ * Key responsibilities:
+ * 1. Signaling: Communicates with the Python backend to exchange WebRTC SDP offers/answers and ICE candidates.
+ * 2. Connection Management: Initializes RTCPeerConnection and monitors it.
+ * 3. Data Channels: Sets up binary/text data channels for low-latency game state synchronization.
+ * 4. Dynamic Discovery: Automatically switches between local and production signaling endpoints.
+ */
+
 export class NetworkManager {
     constructor() {
         this.peerConnection = null;

@@ -1,1 +1,10 @@
-/* Empty as requested for now */
+/*
+  PONG MULTIPLAYER - STYLING
+  Defines the visual appearance of the game.
+  - Layout: Centers the game canvas in the viewport.
+  - Aesthetics: Minimalist 'Pong' theme with black background and white accents.
+  - UI Overlay: Fixed positioning for network status and session information.
+*/
+
+/* Most layout styles are handled inline in index.html for zero-dependency simplicity, 
+   but specific site-wide style overrides can be placed here. */

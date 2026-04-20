@@ -1,3 +1,12 @@
+/**
+ * GAME OVER STATE
+ * 
+ * Displayed when a match concludes. It:
+ * 1. Shows the name of the winning player.
+ * 2. Provides a 'Restart' option that returns both players to the menu.
+ * 3. Handles synchronization so that if one player restarts, both follow.
+ */
+
 export class GameOverState {
     constructor(stateMachine, canvas, networkManager) {
         this.stateMachine = stateMachine;

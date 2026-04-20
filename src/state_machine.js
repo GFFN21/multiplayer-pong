@@ -1,3 +1,12 @@
+/**
+ * STATE MACHINE
+ * 
+ * A simple yet powerful pattern to manage different game phases. 
+ * It ensures that only one state (Menu, Gameplay, or Game Over) is active at a time, 
+ * delegating input, updates, and rendering logic to the current state.
+ * This prevents logic from different game phases from interfering with each other.
+ */
+
 export class StateMachine {
     constructor(states) {
         this.states = states;

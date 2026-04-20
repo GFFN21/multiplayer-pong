@@ -1,3 +1,13 @@
+/**
+ * PONG MULTIPLAYER - ENTRY POINT
+ * 
+ * This is the main bootstrap file for the application. It initializes the:
+ * 1. NetworkManager: Handles all WebRTC and signaling communication.
+ * 2. StateMachine: Manages transitions between Menu, Gameplay, and Game Over.
+ * 3. Game Loop: A delta-time based requestAnimationFrame loop that ensures 
+ *    consistent movement across different monitor refresh rates.
+ */
+
 import { StateMachine } from './state_machine.js';
 import { MenuState } from './menu.js';
 import { GameplayState } from './gameplay.js';

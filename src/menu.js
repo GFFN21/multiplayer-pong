@@ -1,3 +1,13 @@
+/**
+ * MENU STATE
+ * 
+ * The entry screen for the game. It allows users to:
+ * 1. Enter their display name.
+ * 2. Host a new match (generates a unique Session ID).
+ * 3. Join an existing match by ID.
+ * 4. Monitor the connection status (Connecting, Connected, Disconnected).
+ */
+
 export class MenuState {
     constructor(stateMachine, canvas, networkManager) {
         this.stateMachine = stateMachine;

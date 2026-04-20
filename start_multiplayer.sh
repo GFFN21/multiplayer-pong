@@ -1,8 +1,17 @@
 #!/bin/bash
 
-# start_multiplayer.sh
-# Automates the setup for testing the Pong multiplayer game 
-# using a three-server architecture for maximum independence.
+/**
+ * MULTIPLAYER SETUP AUTOMATION
+ * 
+ * This script automates the orchestration of the three-server architecture 
+ * required to test the WebRTC P2P Pong game on a single machine.
+ * 
+ * It performs the following steps:
+ * 1. Cleanup: Terminates any existing processes on ports 8000, 8001, and 8080.
+ * 2. Signaling: Starts the neutral signaling server (signaling.py) on port 8080.
+ * 3. Game Hosting: Starts two independent game servers (8000 & 8001) to simulate separate origins.
+ * 4. Automation: Automatically opens two browser tabs pointed at the local servers.
+ */
 
 # 1. Kill any existing servers running on these ports to prevent "address already in use"
 echo "Cleaning up any existing servers..."

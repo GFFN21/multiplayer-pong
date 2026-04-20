@@ -1,3 +1,13 @@
+"""
+COMBINED GAME & SIGNALING SERVER
+
+A unified local development server that serves both the Pong static files and handles 
+WebRTC signaling from the same origin. 
+- Serves: index.html, JS modules, CSS.
+- Handles: POST /signaling (sending signals) and GET /signaling/ID (polling signals).
+Ideal for a simplified single-server architecture.
+"""
+
 import json
 import os
 from http.server import SimpleHTTPRequestHandler, HTTPServer
