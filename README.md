@@ -1,5 +1,7 @@
 # Multiplayer WebRTC Pong
 
+[Play here](https://gffn21.github.io/multiplayer-pong/)
+
 A peer-to-peer, zero-dependency Pong clone built with Vanilla JavaScript and a minimal Python signaling server. This project demonstrates real-time synchronization between two browsers using WebRTC `RTCPeerConnection` and `RTCDataChannel`.
 
 ## 🚀 Features
