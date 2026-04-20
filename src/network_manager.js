@@ -4,18 +4,18 @@ export class NetworkManager {
         this.dataChannel = null;
         this.sessionId = null;
         this.role = null; // 'host' or 'joiner'
-        
+
         // Environment detection for signaling server
         const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-        this.signalingUrl = isLocal 
-            ? 'http://localhost:8080' 
-            : 'https://YOUR-PONG-SIGNALING.onrender.com'; // TODO: Replace with actual Render URL after deployment
-            
+        this.signalingUrl = isLocal
+            ? 'http://localhost:8080'
+            : 'https://multiplayer-pong-yge2.onrender.com';
+
         this.onMessage = null; // Callback for state updates
         this.onConnectionChange = null; // Callback for connection status
         this.iceCandidates = [];
         this.isPolling = false;
-        
+
         this.config = {
             iceServers: [
                 { urls: 'stun:stun.l.google.com:19302' },
@@ -28,7 +28,7 @@ export class NetworkManager {
         this.role = 'host';
         this.sessionId = sessionId;
         this.peerConnection = new RTCPeerConnection(this.config);
-        
+
         this.dataChannel = this.peerConnection.createDataChannel('gameData');
         this.setupDataChannel();
 
@@ -101,7 +101,7 @@ export class NetworkManager {
             try {
                 const response = await fetch(`${this.signalingUrl}/${this.sessionId}`);
                 const data = await response.json();
-                
+
                 if (this.role === 'host' && data.answer && !this.peerConnection.currentRemoteDescription) {
                     await this.peerConnection.setRemoteDescription(new RTCSessionDescription(data.answer));
                     // Process any ICE candidates already received
@@ -113,7 +113,7 @@ export class NetworkManager {
                     const answer = await this.peerConnection.createAnswer();
                     await this.peerConnection.setLocalDescription(answer);
                     await this.sendSignal('answer', answer);
-                    
+
                     // Process any ICE candidates already received
                     for (const candidate of data.ice) {
                         await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
@@ -122,16 +122,16 @@ export class NetworkManager {
 
                 // Continuous ICE polling for both if connected but still trickling
                 if (this.peerConnection && this.peerConnection.remoteDescription) {
-                     // Add candidates that aren't already added logic? 
-                     // For simplicity in this demo, just keep trying to add them.
-                     for (const candidate of data.ice) {
-                         try {
+                    // Add candidates that aren't already added logic? 
+                    // For simplicity in this demo, just keep trying to add them.
+                    for (const candidate of data.ice) {
+                        try {
                             await this.peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
-                         } catch (e) {}
-                     }
+                        } catch (e) { }
+                    }
                 }
 
-            } catch (e) {}
+            } catch (e) { }
             setTimeout(poll, 1000);
         };
         poll();
