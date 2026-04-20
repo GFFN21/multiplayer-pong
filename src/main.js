@@ -11,6 +11,7 @@
 import { StateMachine } from './state_machine.js';
 import { MenuState } from './menu.js';
 import { GameplayState } from './gameplay.js';
+import { TrainingState } from './training.js';
 import { GameOverState } from './gameover.js';
 import { NetworkManager } from './network_manager.js';
 
@@ -24,6 +25,7 @@ const sm = new StateMachine();
 const states = {
     'menu': new MenuState(sm, canvas, networkManager),
     'gameplay': new GameplayState(sm, canvas, networkManager),
+    'training': new TrainingState(sm, canvas),
     'gameover': new GameOverState(sm, canvas, networkManager)
 };
 

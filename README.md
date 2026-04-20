@@ -11,6 +11,7 @@ A peer-to-peer, zero-dependency Pong clone built with Vanilla JavaScript and a m
 - **State Machine Architecture**: Clean separation between Menu, Gameplay, and Game Over states.
 - **Dynamic Sync**: Automatic 3..2..1 countdown and "Ready" handshake to keep both players perfectly in sync.
 - **Customization**: Support for player names displayed during the game and on the victory screen.
+- **Training Ground**: A dedicated solo mode where you control both paddles locally to test physics or practice skills.
 - **Delta-Time Physics**: Smooth, frame-rate independent gameplay.
 - **Zero Configuration**: Easy local setup with a single automated script.
 

@@ -64,6 +64,13 @@ export class MenuState {
                     alert('Please enter a Session ID to join.');
                 }
             }
+
+            // Training Ground Button Area
+            if (mouseX > 300 && mouseX < 500 && mouseY > 320 && mouseY < 370) {
+                this.sessionInput.style.display = 'none';
+                this.nameInput.style.display = 'none';
+                this.stateMachine.change('training');
+            }
         }
     }
 
@@ -77,10 +84,11 @@ export class MenuState {
         ctx.font = '72px sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText('PONG', this.canvas.width / 2, 100);
+        ctx.fillText('PONG', this.canvas.width / 2, 80);
 
         // Host Button
         ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 1;
         ctx.strokeRect(300, 200, 200, 50);
         ctx.font = '24px sans-serif';
         ctx.fillText('Host Game', this.canvas.width / 2, 225);
@@ -88,5 +96,9 @@ export class MenuState {
         // Join Button
         ctx.strokeRect(300, 260, 200, 50);
         ctx.fillText('Join Game', this.canvas.width / 2, 285);
+
+        // Training Ground Button
+        ctx.strokeRect(300, 320, 200, 50);
+        ctx.fillText('Training Ground', this.canvas.width / 2, 345);
     }
 }

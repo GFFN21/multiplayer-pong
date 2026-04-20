@@ -4,10 +4,13 @@
  * This is the core engine of the match. It handles:
  * 1. Role-based logic: The 'Host' calculates physics and ball movement, 
  *    while the 'Joiner' acts as a client that renders the host's data.
- * 2. Ball Physics: Rebound angles, speed increments on hit, and boundary collisions.
+ * 2. Ball Physics: Rebound angles, speed increments on hit, and boundary collisions (via Ball component).
  * 3. Network Sync: Broadcasts state via the NetworkManager and updates based on remote input.
  * 4. Handshake: Manages the "Ready" state and the 3..2..1 countdown.
  */
+
+import { Ball, Paddle } from './components.js';
+import { InputManager } from './input.js';
 
 export class GameplayState {
     constructor(stateMachine, canvas, networkManager) {
@@ -15,13 +18,31 @@ export class GameplayState {
         this.canvas = canvas;
         this.networkManager = networkManager;
         
-        // Game constants
+        // Component initialization
         this.paddleWidth = 10;
         this.paddleHeight = 80;
         this.ballSize = 10;
-        this.initialBallSpeed = 400;
-        this.speedIncrement = 1.05;
         this.winningScore = 5;
+
+        this.input = new InputManager(canvas);
+        
+        this.leftPaddle = new Paddle(
+            10, 
+            (canvas.height - this.paddleHeight) / 2, 
+            this.paddleWidth, 
+            this.paddleHeight, 
+            canvas.height
+        );
+        
+        this.rightPaddle = new Paddle(
+            canvas.width - this.paddleWidth - 10, 
+            (canvas.height - this.paddleHeight) / 2, 
+            this.paddleWidth, 
+            this.paddleHeight, 
+            canvas.height
+        );
+        
+        this.ball = new Ball(canvas.width, canvas.height, this.ballSize);
 
         // Sync state
         this.gameStatus = 'waiting'; 
@@ -34,18 +55,14 @@ export class GameplayState {
         this.localName = this.networkManager.playerName || 'Me';
         this.remoteName = 'Opponent';
 
-        this.reset();
+        this.leftScore = 0;
+        this.rightScore = 0;
     }
 
     reset() {
-        this.leftPaddleY = (this.canvas.height - this.paddleHeight) / 2;
-        this.rightPaddleY = (this.canvas.height - this.paddleHeight) / 2;
-
-        this.ballX = this.canvas.width / 2;
-        this.ballY = this.canvas.height / 2;
-        this.currentBallSpeed = this.initialBallSpeed;
-        this.ballDX = this.currentBallSpeed;
-        this.ballDY = this.currentBallSpeed;
+        this.leftPaddle.y = (this.canvas.height - this.paddleHeight) / 2;
+        this.rightPaddle.y = (this.canvas.height - this.paddleHeight) / 2;
+        this.ball.reset();
 
         this.leftScore = 0;
         this.rightScore = 0;
@@ -59,11 +76,16 @@ export class GameplayState {
     enter() {
         this.reset();
         this.selfReady = true;
+        this.input.init();
         this.networkManager.send({ 
             type: 'ready', 
             name: this.localName 
         });
         this.checkStart();
+    }
+
+    exit() {
+        this.input.destroy();
     }
 
     checkStart() {
@@ -81,7 +103,8 @@ export class GameplayState {
                 this.remoteName = data.name || 'Opponent';
                 this.checkStart();
             } else if (data.type === 'input') {
-                this.rightPaddleY = data.paddleY;
+                // Host updates the right paddle based on client input
+                this.rightPaddle.y = data.paddleY;
             }
         } else {
             if (data.type === 'ready') {
@@ -89,9 +112,10 @@ export class GameplayState {
                 this.remoteName = data.name || 'Opponent';
                 this.checkStart();
             } else if (data.type === 'sync') {
-                this.ballX = data.ballX;
-                this.ballY = data.ballY;
-                this.leftPaddleY = data.leftPaddleY;
+                // Joiner syncs entirely with the host
+                this.ball.x = data.ballX;
+                this.ball.y = data.ballY;
+                this.leftPaddle.y = data.leftPaddleY;
                 this.leftScore = data.leftScore;
                 this.rightScore = data.rightScore;
                 this.gameStatus = data.gameStatus;
@@ -104,26 +128,8 @@ export class GameplayState {
     }
 
     handleInput(e) {
-        if (e.type === 'mousemove') {
-            const rect = this.canvas.getBoundingClientRect();
-            const mouseY = e.clientY - rect.top;
-            const newY = Math.max(0, Math.min(this.canvas.height - this.paddleHeight, mouseY - this.paddleHeight / 2));
-            
-            if (this.networkManager.role === 'host') {
-                this.leftPaddleY = newY;
-            } else {
-                this.rightPaddleY = newY;
-                this.networkManager.send({ type: 'input', paddleY: this.rightPaddleY });
-            }
-        }
-    }
-
-    resetBall() {
-        this.ballX = this.canvas.width / 2;
-        this.ballY = this.canvas.height / 2;
-        this.currentBallSpeed = this.initialBallSpeed; 
-        this.ballDX = (Math.random() > 0.5 ? 1 : -1) * this.currentBallSpeed;
-        this.ballDY = (Math.random() > 0.5 ? 1 : -1) * this.currentBallSpeed;
+        // InputManager handles mousemove internally.
+        // We just need to trigger the input sync if we are the joiner.
     }
 
     update(dt) {
@@ -134,85 +140,69 @@ export class GameplayState {
                 this.countdownValue--;
                 if (this.countdownValue <= 0) {
                     this.gameStatus = 'playing';
-                    if (this.networkManager.role === 'host') this.resetBall();
+                    if (this.networkManager.role === 'host') this.ball.reset();
                 }
             }
         }
 
-        if (this.networkManager.role !== 'host') return;
+        const targetY = this.input.getTargetY();
 
-        if (this.gameStatus === 'playing') {
-            this.ballX += this.ballDX * dt;
-            this.ballY += this.ballDY * dt;
+        if (this.networkManager.role === 'host') {
+            // Local paddle control
+            this.leftPaddle.update(targetY);
 
-            if (this.ballY <= 0 || this.ballY + this.ballSize >= this.canvas.height) {
-                this.ballDY *= -1;
+            if (this.gameStatus === 'playing') {
+                this.ball.update(dt, this.leftPaddle, this.rightPaddle, (side) => {
+                    if (side === 'left') {
+                        this.leftScore++;
+                    } else {
+                        this.rightScore++;
+                    }
+
+                    // Check for game over
+                    if (this.leftScore >= this.winningScore || this.rightScore >= this.winningScore) {
+                        const winner = this.leftScore >= this.winningScore ? this.localName : this.remoteName;
+                        this.networkManager.send({ type: 'gameover', winner });
+                        this.stateMachine.change('gameover', { winner });
+                    }
+                });
             }
 
-            if (this.ballX <= this.paddleWidth + 10) {
-                if (this.ballY + this.ballSize >= this.leftPaddleY && this.ballY <= this.leftPaddleY + this.paddleHeight) {
-                    this.currentBallSpeed *= this.speedIncrement;
-                    this.ballDX = this.currentBallSpeed; 
-                    this.ballX = this.paddleWidth + 11;
-                    const hitPos = (this.ballY + this.ballSize / 2) - (this.leftPaddleY + this.paddleHeight / 2);
-                    this.ballDY = (hitPos / (this.paddleHeight / 2)) * this.currentBallSpeed * 0.8;
-                }
-            }
+            // Sync everyone
+            this.networkManager.send({
+                type: 'sync',
+                ballX: this.ball.x,
+                ballY: this.ball.y,
+                leftPaddleY: this.leftPaddle.y,
+                leftScore: this.leftScore,
+                rightScore: this.rightScore,
+                gameStatus: this.gameStatus,
+                countdownValue: this.countdownValue,
+                hostName: this.localName
+            });
 
-            if (this.ballX + this.ballSize >= this.canvas.width - this.paddleWidth - 10) {
-                if (this.ballY + this.ballSize >= this.rightPaddleY && this.ballY <= this.rightPaddleY + this.paddleHeight) {
-                    this.currentBallSpeed *= this.speedIncrement;
-                    this.ballDX = -this.currentBallSpeed; 
-                    this.ballX = this.canvas.width - this.paddleWidth - 11 - this.ballSize;
-                    const hitPos = (this.ballY + this.ballSize / 2) - (this.rightPaddleY + this.paddleHeight / 2);
-                    this.ballDY = (hitPos / (this.paddleHeight / 2)) * this.currentBallSpeed * 0.8;
-                }
-            }
-
-            if (this.ballX < 0) {
-                this.rightScore++;
-                if (this.rightScore >= this.winningScore) {
-                    const winner = this.remoteName; // Client wins
-                    this.networkManager.send({ type: 'gameover', winner });
-                    this.stateMachine.change('gameover', { winner });
-                } else {
-                    this.resetBall();
-                }
-            } else if (this.ballX > this.canvas.width) {
-                this.leftScore++;
-                if (this.leftScore >= this.winningScore) {
-                    const winner = this.localName; // Host wins
-                    this.networkManager.send({ type: 'gameover', winner });
-                    this.stateMachine.change('gameover', { winner });
-                } else {
-                    this.resetBall();
-                }
-            }
+        } else {
+            // Joiner paddle control
+            this.rightPaddle.update(targetY);
+            
+            // Send local paddle Y to host
+            this.networkManager.send({ 
+                type: 'input', 
+                paddleY: this.rightPaddle.y 
+            });
         }
-
-        this.networkManager.send({
-            type: 'sync',
-            ballX: this.ballX,
-            ballY: this.ballY,
-            leftPaddleY: this.leftPaddleY,
-            leftScore: this.leftScore,
-            rightScore: this.rightScore,
-            gameStatus: this.gameStatus,
-            countdownValue: this.countdownValue,
-            hostName: this.localName
-        });
     }
 
     draw(ctx) {
         ctx.fillStyle = '#000';
         ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
 
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(10, this.leftPaddleY, this.paddleWidth, this.paddleHeight);
-        ctx.fillRect(this.canvas.width - this.paddleWidth - 10, this.rightPaddleY, this.paddleWidth, this.paddleHeight);
+        // Draw components
+        this.leftPaddle.draw(ctx);
+        this.rightPaddle.draw(ctx);
 
         if (this.gameStatus === 'playing') {
-            ctx.fillRect(this.ballX, this.ballY, this.ballSize, this.ballSize);
+            this.ball.draw(ctx);
         }
 
         ctx.setLineDash([10, 10]);
@@ -238,7 +228,6 @@ export class GameplayState {
             ctx.fillStyle = 'rgba(0,0,0,0.5)';
             ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
             ctx.fillStyle = '#fff';
-            ctx.font = '24px sans-serif';
             ctx.fillText('Waiting for Peer...', this.canvas.width / 2, this.canvas.height / 2);
         } else if (this.gameStatus === 'countdown') {
             ctx.fillStyle = '#fff';
