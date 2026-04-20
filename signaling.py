@@ -1,3 +1,4 @@
+import os
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
@@ -59,8 +60,10 @@ class SignalingHandler(BaseHTTPRequestHandler):
         self._set_headers()
         self.wfile.write(json.dumps({'status': 'ok'}).encode())
 
-def run(port=8080):
-    server_address = ('', port)
+def run(port=None):
+    if port is None:
+        port = int(os.environ.get('PORT', 8080))
+    server_address = ('0.0.0.0', port)
     httpd = HTTPServer(server_address, SignalingHandler)
     print(f'Starting signaling server on port {port}...')
     httpd.serve_forever()

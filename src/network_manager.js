@@ -4,7 +4,13 @@ export class NetworkManager {
         this.dataChannel = null;
         this.sessionId = null;
         this.role = null; // 'host' or 'joiner'
-        this.signalingUrl = 'http://localhost:8080';
+        
+        // Environment detection for signaling server
+        const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+        this.signalingUrl = isLocal 
+            ? 'http://localhost:8080' 
+            : 'https://YOUR-PONG-SIGNALING.onrender.com'; // TODO: Replace with actual Render URL after deployment
+            
         this.onMessage = null; // Callback for state updates
         this.onConnectionChange = null; // Callback for connection status
         this.iceCandidates = [];

@@ -1,0 +1,2 @@
+# This project uses the standard Python library only.
+# This file is provided to satisfy cloud deployment builders (like Render or Heroku).
